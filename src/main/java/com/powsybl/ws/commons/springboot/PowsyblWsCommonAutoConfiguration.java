@@ -18,13 +18,11 @@ import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.boot.tomcat.TomcatConnectorCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
 import org.springframework.web.client.RestClient;
 
 @Slf4j
 @AutoConfiguration
-@Import(PowsyblWsCommonAutoConfiguration.TomcatConfiguration.class)
 @EnableConfigurationProperties({ PowsyblWsCommonProperties.class })
 public class PowsyblWsCommonAutoConfiguration {
     private final String appName;

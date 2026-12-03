@@ -10,7 +10,6 @@ import com.powsybl.ws.commons.springboot.PowsyblWsCommonAutoConfiguration;
 import com.powsybl.ws.commons.springboot.TomcatCustomization;
 import com.powsybl.wscommons.testspringbootapp.SpringBootApplicationForTest;
 import lombok.NonNull;
-import org.apache.catalina.startup.Tomcat;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -89,10 +88,9 @@ class SpringBootAutoConfigurationTomcatTest implements WithAssertions {
     @Test
     void testWhenTomcatNotPresent() {
         this.contextRunner
-            .withClassLoader(new FilteredClassLoader(Tomcat.class))
+            .withClassLoader(new FilteredClassLoader(TomcatConnectorCustomizer.class))
             .run(context -> {
                 assertThat(context).hasNotFailed();
-                assertThat(context).doesNotHaveBean(ConfigurableTomcatWebServerFactory.class);
                 assertThat(context).hasSingleBean(PowsyblWsCommonAutoConfiguration.class);
                 assertThat(context).doesNotHaveBean("powsyblTomcatConnectorCustomizer");
                 assertThat(context).doesNotHaveBean(TomcatCustomization.class);

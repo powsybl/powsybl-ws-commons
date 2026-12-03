@@ -28,16 +28,9 @@ public class PowsyblWsCommonAutoConfiguration {
         this.appName = env.getProperty("spring.application.name");
     }
 
-    @ConditionalOnWebApplication
-    @ConditionalOnProperty(prefix = "powsybl-ws.autoconfigure", name = "base-exception-handler.enable", matchIfMissing = true)
-    @Bean(name = "powsyblBaseExceptionHandler")
-    public BaseExceptionHandler powsyblBaseExceptionHandler() {
-        return new BaseExceptionHandler(() -> appName);
-    }
-
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnWebApplication
-    @ConditionalOnClass(name = { "org.apache.catalina.startup.Tomcat", "org.springframework.boot.tomcat.TomcatConnectorCustomizer" })
+    @ConditionalOnClass(value = TomcatConnectorCustomizer.class)
     @ConditionalOnProperty(prefix = "powsybl-ws.autoconfigure", name = "tomcat-customize.enable", matchIfMissing = true)
     static class TomcatConfiguration {
 
@@ -45,5 +38,12 @@ public class PowsyblWsCommonAutoConfiguration {
         TomcatConnectorCustomizer powsyblCustomizeTomcatConnector(PowsyblWsCommonProperties properties) {
             return new TomcatCustomization(properties.getTomcatCustomize());
         }
+    }
+
+    @ConditionalOnWebApplication
+    @ConditionalOnProperty(prefix = "powsybl-ws.autoconfigure", name = "base-exception-handler.enable", matchIfMissing = true)
+    @Bean(name = "powsyblBaseExceptionHandler")
+    public BaseExceptionHandler powsyblBaseExceptionHandler() {
+        return new BaseExceptionHandler(() -> appName);
     }
 }

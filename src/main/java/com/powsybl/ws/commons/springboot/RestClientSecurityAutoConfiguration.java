@@ -18,6 +18,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -43,10 +44,13 @@ public class RestClientSecurityAutoConfiguration {
         this.properties = properties;
     }
 
+    @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(OpenApiCustomizer.class)
-    @Bean(name = "userContextSwaggerConfiguration")
-    public OpenApiCustomizer userContextSwaggerConfiguration() {
-        return new OpenApiCustomization();
+    static class OpenApiConfiguration {
+        @Bean(name = "userContextSwaggerConfiguration")
+        public OpenApiCustomizer userContextSwaggerConfiguration() {
+            return new OpenApiCustomization();
+        }
     }
 
     @ConditionalOnMissingBean(RestClientAuthorizationService.class)

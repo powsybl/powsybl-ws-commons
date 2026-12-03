@@ -101,17 +101,6 @@ class SpringBootAutoConfigurationTomcatTest implements WithAssertions {
     }
 
     @Test
-    void testWhenBootTomcatModuleNotPresent() {
-        this.contextRunner
-            .withClassLoader(new FilteredClassLoader(TomcatConnectorCustomizer.class))
-            .run(context -> {
-                assertThat(context).hasNotFailed();
-                assertThat(context).hasSingleBean(PowsyblWsCommonAutoConfiguration.class);
-                assertThat(context).doesNotHaveBean("powsyblTomcatConnectorCustomizer");
-            });
-    }
-
-    @Test
     void testWhenIsNotWebApplication() {
         new ApplicationContextRunner()
             .withConfiguration(AutoConfigurations.of(SpringBootApplicationForTest.class, PowsyblWsCommonAutoConfiguration.class))

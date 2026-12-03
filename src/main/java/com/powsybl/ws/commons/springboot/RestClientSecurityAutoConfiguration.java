@@ -6,6 +6,7 @@
  */
 package com.powsybl.ws.commons.springboot;
 
+import com.powsybl.ws.commons.security.restclient.HeaderForwardingInterceptor;
 import com.powsybl.ws.commons.security.restclient.RestClientAuthorizationService;
 import com.powsybl.ws.commons.security.restclient.RestClientSecurityFilter;
 import org.springdoc.core.customizers.OpenApiCustomizer;
@@ -15,7 +16,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.web.client.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -41,16 +44,27 @@ public class RestClientSecurityAutoConfiguration {
         this.properties = properties;
     }
 
+    @Configuration(proxyBeanMethods = false)
     @ConditionalOnClass(OpenApiCustomizer.class)
-    @Bean(name = "userContextSwaggerConfiguration")
-    public OpenApiCustomizer userContextSwaggerConfiguration() {
-        return new OpenApiCustomization();
+    static class OpenApiConfiguration {
+        @Bean(name = "userContextSwaggerConfiguration")
+        public OpenApiCustomizer userContextSwaggerConfiguration() {
+            return new OpenApiCustomization();
+        }
     }
 
     @ConditionalOnMissingBean(RestClientAuthorizationService.class)
     @Bean(name = "authorizationService")
     public RestClientAuthorizationService authorizationService(RestClient.Builder restClientBuilder) {
         return new RestClientAuthorizationService(restClientBuilder, properties.getAuthorizationSystem().getDirectoryServerBaseUri());
+    }
+
+    // Move this bean to PowsyblWsCommonAutoConfiguration when it no longer depends on Spring Security.
+    @ConditionalOnClass(RestClient.class)
+    @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET) // redundant with enclosing class but repeated to avoid forgetting when we move it out again
+    @Bean(name = "headerForwardingRestClientCustomizer")
+    public RestClientCustomizer restClientCustomizer() {
+        return builder -> builder.requestInterceptor(new HeaderForwardingInterceptor());
     }
 
     @Bean

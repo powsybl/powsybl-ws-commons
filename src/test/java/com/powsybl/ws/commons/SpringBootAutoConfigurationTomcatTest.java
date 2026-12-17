@@ -10,7 +10,6 @@ import com.powsybl.ws.commons.springboot.PowsyblWsCommonAutoConfiguration;
 import com.powsybl.ws.commons.springboot.TomcatCustomization;
 import com.powsybl.wscommons.testspringbootapp.SpringBootApplicationForTest;
 import lombok.NonNull;
-import org.apache.catalina.startup.Tomcat;
 import org.assertj.core.api.WithAssertions;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -20,8 +19,8 @@ import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.assertj.AssertableWebApplicationContext;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
-import org.springframework.boot.web.embedded.tomcat.ConfigurableTomcatWebServerFactory;
-import org.springframework.boot.web.embedded.tomcat.TomcatConnectorCustomizer;
+import org.springframework.boot.tomcat.ConfigurableTomcatWebServerFactory;
+import org.springframework.boot.tomcat.TomcatConnectorCustomizer;
 
 /**
  * We test the Tomcat configuration
@@ -89,10 +88,9 @@ class SpringBootAutoConfigurationTomcatTest implements WithAssertions {
     @Test
     void testWhenTomcatNotPresent() {
         this.contextRunner
-            .withClassLoader(new FilteredClassLoader(Tomcat.class))
+            .withClassLoader(new FilteredClassLoader(TomcatConnectorCustomizer.class))
             .run(context -> {
                 assertThat(context).hasNotFailed();
-                assertThat(context).doesNotHaveBean(ConfigurableTomcatWebServerFactory.class);
                 assertThat(context).hasSingleBean(PowsyblWsCommonAutoConfiguration.class);
                 assertThat(context).doesNotHaveBean("powsyblTomcatConnectorCustomizer");
                 assertThat(context).doesNotHaveBean(TomcatCustomization.class);

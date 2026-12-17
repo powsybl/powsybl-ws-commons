@@ -5,9 +5,6 @@ info:
 server:
   # for springdoc swagger-ui behind a reverse proxy (X-FORWARDED-*)
   forward-headers-strategy: framework
-  # for exception messages in the returned json for errors
-  error:
-    include-message: always
   # increase max url length
   max-http-request-header-size: 64000
   # enable monitoring of tomcat threads and thread pool
@@ -61,10 +58,16 @@ spring:
   profiles:
     active: default,local
 
+  # for exception messages in the returned json for errors (rare cases not handled by our ProblemDetail @ControllerAdvice)
+  web:
+    error:
+      include-message: always
+
   # to configure the restTemplates with SimpleClientHttpRequestFactory
   http:
-    client:
-      factory: simple
+    clients:
+      imperative:
+        factory: simple
     codecs:
       max-in-memory-size: 100MB
 

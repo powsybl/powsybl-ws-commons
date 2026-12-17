@@ -16,7 +16,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.web.client.RestClientCustomizer;
+import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -60,11 +60,14 @@ public class RestClientSecurityAutoConfiguration {
     }
 
     // Move this bean to PowsyblWsCommonAutoConfiguration when it no longer depends on Spring Security.
-    @ConditionalOnClass(RestClient.class)
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass(value = RestClientCustomizer.class)
     @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET) // redundant with enclosing class but repeated to avoid forgetting when we move it out again
-    @Bean(name = "headerForwardingRestClientCustomizer")
-    public RestClientCustomizer restClientCustomizer() {
-        return builder -> builder.requestInterceptor(new HeaderForwardingInterceptor());
+    static class HeaderForwardingRestClientCustomizerConfiguration {
+        @Bean(name = "headerForwardingRestClientCustomizer")
+        public RestClientCustomizer restClientCustomizer() {
+            return builder -> builder.requestInterceptor(new HeaderForwardingInterceptor());
+        }
     }
 
     @Bean
